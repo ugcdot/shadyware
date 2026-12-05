@@ -7,7 +7,8 @@ const path = require('path');
 const PORT = process.env.PORT || 3000;
 const PUBLIC = path.join(__dirname, 'public');
 const SITE_FILE = path.join(__dirname, 'data', 'site.json');
-const SCRIPT_FILE = path.join(__dirname, 'private', 'loader.lua');
+// On Render the script is a Secret File (/etc/secrets/loader.lua), so it is never in the public repo.
+const SCRIPT_FILE = fs.existsSync('/etc/secrets/loader.lua') ? '/etc/secrets/loader.lua' : path.join(__dirname, 'private', 'loader.lua');
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml',
   '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.webp': 'image/webp',
@@ -70,11 +71,15 @@ http.createServer(async (req, res) => {
       console.log(`[loader] refused  ua="${req.headers['user-agent'] || ''}"`);
       return send(res, 403, '-- ShadyWare: executor only.');
     }
-    const site = JSON.parse(fs.readFileSync(SITE_FILE, 'utf8'));
-    const body = site.maintenance
-      ? 'game:GetService("StarterGui"):SetCore("SendNotification",{Title="ShadyWare",Text="Under maintenance, check the Discord.",Duration=8})'
-      : fs.readFileSync(SCRIPT_FILE, 'utf8');
-    return send(res, 200, body, 'text/plain; charset=utf-8', { 'Cache-Control': 'no-store' });
+    try {
+      const site = JSON.parse(fs.readFileSync(SITE_FILE, 'utf8'));
+      const body = site.maintenance
+        ? 'game:GetService("StarterGui"):SetCore("SendNotification",{Title="ShadyWare",Text="Under maintenance, check the Discord.",Duration=8})'
+        : fs.readFileSync(SCRIPT_FILE, 'utf8');
+      return send(res, 200, body, 'text/plain; charset=utf-8', { 'Cache-Control': 'no-store' });
+    } catch {
+      return send(res, 503, '-- ShadyWare: script not uploaded yet.');
+    }
   }
 
   if (url.pathname === '/api/site') {

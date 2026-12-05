@@ -1,2 +1,4 @@
 node_modules/
 .claude/
+# the real script lives in a Render Secret File, never in this public repo
+private/
