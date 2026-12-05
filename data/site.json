@@ -15,37 +15,5 @@
       "note": "This site"
     }
   ],
-  "games": [],
-  "products": [
-    {
-      "name": "Example Cheat One",
-      "game": "Game name",
-      "platform": "Windows",
-      "type": "Game cheat",
-      "status": "working",
-      "price": "$9.99 / month",
-      "description": "Replace this with your product's description.",
-      "url": ""
-    },
-    {
-      "name": "Example Cheat Two",
-      "game": "Game name",
-      "platform": "Windows",
-      "type": "Game cheat",
-      "status": "working",
-      "price": "$14.99 lifetime",
-      "description": "Replace this with your product's description.",
-      "url": ""
-    },
-    {
-      "name": "Example Tool",
-      "game": "Any",
-      "platform": "Windows",
-      "type": "Tool",
-      "status": "maintenance",
-      "price": "$4.99",
-      "description": "Replace this with your tool's description.",
-      "url": ""
-    }
-  ]
+  "games": []
 }

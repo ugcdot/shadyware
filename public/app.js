@@ -254,14 +254,23 @@ addEventListener('resize', moveInd);
 document.fonts?.ready.then(moveInd);
 show(location.hash.slice(1));
 
-/* ---------- Click to enter ---------- */
+/* ---------- Short loading screen: fills in about a second, waits for the site data (at most 1.6 s), then opens by itself ---------- */
 const enter = $('#enter');
 const go = () => {
   if (entered) return;
   entered = true; enter.classList.add('gone'); document.body.classList.add('entered');
 };
-enter.onclick = go;
-enter.onkeydown = e => (e.key === 'Enter' || e.key === ' ') && go();
+enter.onclick = go;   // a click skips it
+(() => {
+  const fill = $('#boot-fill'), pct = $('#boot-pct'), msg = $('#boot-msg'), t0 = performance.now();
+  (function tick(now) {
+    const t = now - t0, p = Math.min(site || t > 1600 ? 1 : 0.92, t / 900);
+    fill.style.scale = p + ' 1';
+    pct.textContent = Math.round(p * 100) + '%';
+    msg.textContent = p < 0.5 ? 'Loading' : p < 1 ? 'Connecting' : 'Ready';
+    if (p < 1) requestAnimationFrame(tick); else setTimeout(go, 180);
+  })(t0);
+})();
 
 /* ---------- Scroll reveal ---------- */
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.15 });
@@ -328,7 +337,7 @@ function renderHome() {
 
 function renderGames() {
   const q = $('#game-search').value.trim().toLowerCase();
-  if (!site.games.length) { $('#game-grid').innerHTML = emptyState('Games are on the way', 'Our supported games will show up here soon.'); return; }
+  if (!site.games.length) { $('#game-grid').innerHTML = emptyState('Scripts are on the way', 'Our scripts will show up here soon.'); return; }
   const list = site.games.filter(g => g.name.toLowerCase().includes(q));
   $('#game-grid').innerHTML = list.map((g, i) => `
     <article class="card panel game" style="--i:${i}">
@@ -343,22 +352,6 @@ function renderGames() {
       </div>
     </article>`).join('') || '<div class="srow none" style="grid-column:1/-1">No games match that search.</div>';
   bindTilt($('#game-grid'));
-}
-
-function renderProducts() {
-  const items = site.products || [];
-  $('#product-grid').innerHTML = items.length ? items.map((p, i) => `
-    <article class="card panel product" style="--i:${i}">
-      <div class="body">
-        <div class="top"><span class="mono">${esc(p.name[0])}</span>${pill(p.status)}</div>
-        <h3>${esc(p.name)}</h3>
-        <div class="chips">${[p.type, p.game, p.platform].filter(Boolean).map(t => `<span>${esc(t)}</span>`).join('')}</div>
-        <p>${esc(p.description)}</p>
-        <div class="row"><span class="price chrome-text">${esc(p.price)}</span>
-          <a class="btn sm" href="${esc(p.url || site.discord)}" target="_blank" rel="noopener">Get it</a></div>
-      </div>
-    </article>`).join('') : emptyState('Products coming soon', 'Our game cheats and tools will be listed here.');
-  bindTilt($('#product-grid'));
 }
 
 function renderStatus() {
@@ -391,7 +384,7 @@ function render() {
     bg.innerHTML = /\.(mp4|webm)$/i.test(site.background) ? `<video src="${esc(site.background)}" autoplay muted loop playsinline></video>` : '';
     if (!bg.innerHTML) bg.style.backgroundImage = `url("${site.background.replace(/"/g, '%22')}")`;
   }
-  renderHome(); renderGames(); renderProducts(); renderStatus();
+  renderHome(); renderGames(); renderStatus();
 }
 
 /* ---------- Data ---------- */
