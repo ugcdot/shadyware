@@ -7,5 +7,3 @@ services:
     startCommand: node server.js
     healthCheckPath: /
     autoDeploy: true
-    domains:
-      - shadyware.us.eu.org
