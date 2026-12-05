@@ -1,4 +1,4 @@
-// ShadyWare server: the website, /api/site (all the site data), and the executor-only /api/loader.
+// ShadyWare server: the website and /api/site (all the site data).
 // Run: node server.js   (Node 18+, no packages needed)
 const http = require('http');
 const fs = require('fs');
@@ -7,28 +7,11 @@ const path = require('path');
 const PORT = process.env.PORT || 3000;
 const PUBLIC = path.join(__dirname, 'public');
 const SITE_FILE = path.join(__dirname, 'data', 'site.json');
-// On Render the script is a Secret File (/etc/secrets/loader.lua), so it is never in the public repo.
-const SCRIPT_FILE = fs.existsSync('/etc/secrets/loader.lua') ? '/etc/secrets/loader.lua' : path.join(__dirname, 'private', 'loader.lua');
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml',
   '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.webp': 'image/webp',
   '.ico': 'image/x-icon', '.mp4': 'video/mp4', '.webm': 'video/webm', '.json': 'application/json',
 };
-
-// ---- Executor check ----------------------------------------------------------
-// Executors call game:HttpGet with their own User-Agent and/or a fingerprint header.
-// Browsers and common tools are refused. This stops browsers and casual copying; anyone
-// who fakes the headers can still get the file, so keep the script obfuscated.
-const EXEC_HEADERS = ['syn-fingerprint', 'sw-fingerprint', 'krnl-fingerprint', 'krnl-hwid', 'flux-fingerprint',
-  'fingerprint', 'exploit-guid', 'hwid', 'x-hwid'];
-const EXEC_UA = /roblox|wininet|synapse|script-?ware|krnl|fluxus|delta|codex|hydrogen|arceus|solara|xeno|wave|swift|velocity|seliware|awp|volcano|potassium|zenith|macsploit|cryptic|trigon|evon|celery|sirhurt|oxygen|comet|valyse|vega|jjsploit|ronix|bunni|nezur|electron/i;
-const NOT_EXEC_UA = /mozilla|curl|wget|python|httpie|postman|insomnia|axios|node|undici|go-http|java|okhttp|powershell|libwww|bot|spider|crawl/i;
-
-function isExecutor(req) {
-  if (EXEC_HEADERS.some(h => req.headers[h])) return true;
-  const ua = req.headers['user-agent'] || '';
-  return EXEC_UA.test(ua) && !NOT_EXEC_UA.test(ua);
-}
 
 // ---- Game thumbnails from Roblox (cached 1 hour) -----------------------------
 const thumbs = new Map(); // placeId -> { url, at }
@@ -66,22 +49,6 @@ function send(res, code, body, type = 'text/plain; charset=utf-8', extra = {}) {
 http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
 
-  if (url.pathname === '/api/loader') {
-    if (!isExecutor(req)) {
-      console.log(`[loader] refused  ua="${req.headers['user-agent'] || ''}"`);
-      return send(res, 403, '-- ShadyWare: executor only.');
-    }
-    try {
-      const site = JSON.parse(fs.readFileSync(SITE_FILE, 'utf8'));
-      const body = site.maintenance
-        ? 'game:GetService("StarterGui"):SetCore("SendNotification",{Title="ShadyWare",Text="Under maintenance, check the Discord.",Duration=8})'
-        : fs.readFileSync(SCRIPT_FILE, 'utf8');
-      return send(res, 200, body, 'text/plain; charset=utf-8', { 'Cache-Control': 'no-store' });
-    } catch {
-      return send(res, 503, '-- ShadyWare: script not uploaded yet.');
-    }
-  }
-
   if (url.pathname === '/api/site') {
     try {
       const site = JSON.parse(fs.readFileSync(SITE_FILE, 'utf8'));
@@ -92,7 +59,7 @@ http.createServer(async (req, res) => {
     }
   }
 
-  // Static files from public/ only (private/ and data/ are never served).
+  // Static files from public/ only (data/ is never served).
   let file;
   try { file = path.join(PUBLIC, path.normalize(decodeURIComponent(url.pathname === '/' ? '/index.html' : url.pathname))); }
   catch { return send(res, 400, 'Bad request'); }

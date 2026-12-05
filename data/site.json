@@ -1,32 +1,51 @@
 {
   "name": "ShadyWare",
-  "taglines": ["Premium Roblox scripts.", "Keyless. Undetected. Updated daily.", "One loadstring. Every game."],
+  "taglines": [
+    "Premium Roblox scripts.",
+    "Scripts dropping soon."
+  ],
   "discord": "https://discord.gg/GSevFng2Ap",
-  "loaderUrl": "",
   "background": "",
   "maintenance": false,
   "updated": "2026-12-05",
-
   "services": [
-    { "name": "Loader API", "status": "working", "note": "Serves the loadstring" },
-    { "name": "Script CDN", "status": "working", "note": "Script files and updates" },
-    { "name": "Website", "status": "working", "note": "This site" }
+    {
+      "name": "Website",
+      "status": "working",
+      "note": "This site"
+    }
   ],
-
-  "games": [
-    { "name": "Blox Fruits", "placeId": 2753915549, "status": "working", "features": ["Auto Farm", "Fruit Sniper", "Raids"] },
-    { "name": "Da Hood", "placeId": 2788229376, "status": "glitching", "features": ["Aimlock", "ESP", "Speed"], "note": "Aimlock jitters after the last update" },
-    { "name": "Arsenal", "placeId": 286090429, "status": "working", "features": ["Silent Aim", "ESP", "Gun Mods"] },
-    { "name": "Murder Mystery 2", "placeId": 142823291, "status": "working", "features": ["Role ESP", "Coin Farm", "Auto Shoot"] },
-    { "name": "BedWars", "placeId": 6872265039, "status": "maintenance", "features": ["Killaura", "Scaffold", "Reach"], "note": "Rewrite in progress" },
-    { "name": "Pet Simulator 99", "placeId": 8737899170, "status": "working", "features": ["Auto Farm", "Auto Hatch", "Mailbox"] },
-    { "name": "Doors", "placeId": 6516141723, "status": "working", "features": ["Entity Alerts", "Item ESP", "Fullbright"] },
-    { "name": "Blade Ball", "placeId": 13772394625, "status": "down", "features": ["Auto Parry", "Spam Parry"], "note": "Patched, fix coming" }
-  ],
-
+  "games": [],
   "products": [
-    { "name": "Example Cheat One", "game": "Game name", "platform": "Windows", "type": "Game cheat", "status": "working", "price": "$9.99 / month", "description": "Replace this with your product's description.", "url": "" },
-    { "name": "Example Cheat Two", "game": "Game name", "platform": "Windows", "type": "Game cheat", "status": "working", "price": "$14.99 lifetime", "description": "Replace this with your product's description.", "url": "" },
-    { "name": "Example Tool", "game": "Any", "platform": "Windows", "type": "Tool", "status": "maintenance", "price": "$4.99", "description": "Replace this with your tool's description.", "url": "" }
+    {
+      "name": "Example Cheat One",
+      "game": "Game name",
+      "platform": "Windows",
+      "type": "Game cheat",
+      "status": "working",
+      "price": "$9.99 / month",
+      "description": "Replace this with your product's description.",
+      "url": ""
+    },
+    {
+      "name": "Example Cheat Two",
+      "game": "Game name",
+      "platform": "Windows",
+      "type": "Game cheat",
+      "status": "working",
+      "price": "$14.99 lifetime",
+      "description": "Replace this with your product's description.",
+      "url": ""
+    },
+    {
+      "name": "Example Tool",
+      "game": "Any",
+      "platform": "Windows",
+      "type": "Tool",
+      "status": "maintenance",
+      "price": "$4.99",
+      "description": "Replace this with your tool's description.",
+      "url": ""
+    }
   ]
 }
