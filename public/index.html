@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="christmas">
+<html lang="en" data-theme="chrome">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -11,8 +11,10 @@
 <link rel="icon" href="/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;800;900&family=Outfit:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;800;900&family=Outfit:wght@400;500;600;700&family=JetBrains+Mono:wght@500&family=Pinyon+Script&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/xmas-ui.css">
+<link rel="stylesheet" href="/chrome-ui.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -40,11 +42,15 @@
   <symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></g></symbol>
 </svg>
 
-<!-- Background: smoke-column shader, stars and streaks, cursor-lit dot grid, vignette, grain -->
+<!-- Background: beach scene (Ocean only), Christmas scenes (xmas.js), smoke-column shader, stars and streaks, cursor-lit dot grid, vignette, grain -->
 <div class="bg" aria-hidden="true">
+  <div class="beach" id="beach"></div>
+  <div class="beach3d" id="beach3d"></div>
   <canvas id="silk"></canvas>
   <div class="bg-media" id="bg-media"></div>
   <canvas id="fx"></canvas>
+  <canvas class="xmas" id="xmas"></canvas>
+  <div class="xm-bokeh"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <div class="dots"></div>
   <div class="vignette"></div>
   <div class="grain"></div>
@@ -55,6 +61,48 @@
 
 <!-- Short loading screen: opens the site by itself after about a second -->
 <div class="boot" id="enter" role="status" aria-label="Loading">
+  <!-- Chrome loading screen: the emblem draws itself inside a ring that fills as it loads, the name resolves letter by letter,
+       the smoke column behind builds up, and everything bursts open into the site -->
+  <div class="cb" aria-hidden="true">
+    <i class="cb-c tl"></i><i class="cb-c tr"></i><i class="cb-c bl"></i><i class="cb-c br"></i>
+    <div class="cb-scan"></div>
+    <div class="cb-mid">
+      <div class="cb-core">
+        <svg class="cb-ring" viewBox="0 0 240 240">
+          <defs>
+            <linearGradient id="cb-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#9aa3b0"/><stop offset="1" stop-color="#fff"/></linearGradient>
+            <linearGradient id="cb-f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a3f47"/><stop offset=".48" stop-color="#121418"/><stop offset=".52" stop-color="#1c1f24"/><stop offset="1" stop-color="#050506"/></linearGradient>
+          </defs>
+          <circle class="cb-ticks" cx="120" cy="120" r="114"/>
+          <circle class="cb-arc" cx="120" cy="120" r="106"/>
+          <circle class="cb-track" cx="120" cy="120" r="96"/>
+          <circle class="cb-prog" id="cb-prog" cx="120" cy="120" r="96"/>
+          <polygon class="cb-hex" points="120,40 189,80 189,160 120,200 51,160 51,80"/>
+          <polygon class="cb-s" transform="translate(84 92) scale(.27)" points="66,0 266,0 254,40 94,40 79,90 239,90 200,220 0,220 12,180 172,180 187,130 27,130"/>
+        </svg>
+      </div>
+      <div class="cb-word" id="cb-word"></div>
+      <div class="cb-line"><span id="cb-msg">Initializing</span><b id="cb-pct">000</b></div>
+    </div>
+    <div class="cb-foot"><span>Premium Roblox Scripts</span><span id="cb-clock"></span></div>
+  </div>
+  <!-- Christmas loading screen: title over the street, a string of lights that switch on as it loads, a ring on the door you fly through -->
+  <div class="xb" aria-hidden="true">
+    <div class="xb-top">
+      <span class="xb-chip"><svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7"/><path d="m9.5 3.5 2.5 2 2.5-2M9.5 20.5l2.5-2 2.5 2"/></g></svg>Christmas edition</span>
+      <span class="xb-chip"><i></i><span><b id="xb-days">–</b> <span id="xb-dword">nights</span> until Christmas</span></span>
+    </div>
+    <div class="xb-title">
+      <div class="xb-script">Merry Christmas from</div>
+      <div class="xb-word" id="xb-word"></div>
+      <div class="xb-kicker"><i></i>Premium Roblox Scripts<i></i></div>
+    </div>
+    <div class="xb-door" id="xb-door"><b></b><b></b><span>Your door</span></div>
+    <div class="xb-load">
+      <div class="xb-string" id="xb-string"><svg viewBox="0 0 820 50" preserveAspectRatio="none"><path class="w1" d="M-40 -14 Q-10 6 0 0 Q205 44 410 0 Q615 44 820 0 Q830 6 860 -14"/><path class="w2" d="M0 0 Q205 44 410 0 Q615 44 820 0"/></svg></div>
+      <div class="xb-msg"><span id="xb-msg">Shovelling the path…</span><b><span id="xb-pct">0</span>%</b></div>
+    </div>
+  </div>
   <div class="boot-box panel live">
     <div class="boot-logo"><img src="/logo.webp" alt=""></div>
     <div class="boot-name chrome-text">SHADYWARE</div>
@@ -82,10 +130,18 @@
     <div class="theme-pick">
       <button class="icon-btn" id="theme-btn" aria-label="Change theme" aria-expanded="false"><svg><use href="#i-palette"/></svg></button>
       <div class="theme-menu panel" id="theme-menu" hidden>
-        <button class="swatch" data-theme="christmas"><i></i>Christmas</button>
         <button class="swatch" data-theme="chrome"><i></i>Chrome</button>
+        <button class="swatch" data-theme="christmas"><i></i>Christmas</button>
         <button class="swatch" data-theme="crimson"><i></i>Crimson</button>
+        <button class="swatch" data-theme="ember"><i></i>Ember</button>
+        <button class="swatch" data-theme="gold"><i></i>Gold</button>
+        <button class="swatch" data-theme="lime"><i></i>Lime</button>
+        <button class="swatch" data-theme="mint"><i></i>Mint</button>
         <button class="swatch" data-theme="ocean"><i></i>Ocean</button>
+        <button class="swatch" data-theme="ice"><i></i>Ice</button>
+        <button class="swatch" data-theme="royal"><i></i>Royal</button>
+        <button class="swatch" data-theme="violet"><i></i>Violet</button>
+        <button class="swatch" data-theme="sakura"><i></i>Sakura</button>
       </div>
     </div>
     <a class="btn discord sm js-discord mag" target="_blank" rel="noopener"><svg><use href="#i-discord"/></svg><span>Discord</span></a>
@@ -100,20 +156,38 @@
       <div class="mark reveal" id="mark" style="--i:1">
         <svg class="big-s" viewBox="0 0 300 300" aria-hidden="true">
           <defs>
-            <linearGradient id="s-fill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a2c31"/><stop offset=".45" stop-color="#0e0f12"/><stop offset=".55" stop-color="#16171a"/><stop offset="1" stop-color="#040405"/></linearGradient>
-            <linearGradient id="s-edge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".4" stop-color="#5d626b"/><stop offset=".7" stop-color="#d9dde3"/><stop offset="1" stop-color="#3a3d43"/></linearGradient>
+            <linearGradient id="s-fill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--em-a)"/><stop offset=".45" style="stop-color:var(--em-b)"/><stop offset=".55" style="stop-color:var(--em-c)"/><stop offset="1" style="stop-color:var(--em-d)"/></linearGradient>
+            <linearGradient id="s-edge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--em-e)"/><stop offset=".4" style="stop-color:var(--em-f)"/><stop offset=".7" style="stop-color:var(--em-g)"/><stop offset="1" style="stop-color:var(--em-h)"/></linearGradient>
           </defs>
-          <circle class="em-spin" cx="150" cy="150" r="144" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1" stroke-dasharray="1.5 7.5"/>
+          <circle class="em-spin" cx="150" cy="150" r="144" fill="none" style="stroke:rgba(var(--ink),.22)" stroke-width="1" stroke-dasharray="1.5 7.5"/>
           <circle class="em-spin rev" cx="150" cy="150" r="130" fill="none" stroke="url(#s-edge)" stroke-width="1.5" stroke-dasharray="122 82"/>
           <polygon points="150,40 245,95 245,205 150,260 55,205 55,95" fill="url(#s-fill)" stroke="url(#s-edge)" stroke-width="2.5" stroke-linejoin="round"/>
-          <polygon points="150,54 233,102 233,198 150,246 67,198 67,102" fill="none" stroke="rgba(255,255,255,.1)"/>
-          <polygon transform="translate(94 104) scale(.42)" points="66,0 266,0 254,40 94,40 79,90 239,90 200,220 0,220 12,180 172,180 187,130 27,130" fill="#0b0c0f" stroke="url(#s-edge)" stroke-width="5" stroke-linejoin="round"/>
+          <polygon points="150,54 233,102 233,198 150,246 67,198 67,102" fill="none" style="stroke:rgba(var(--ink),.1)"/>
+          <polygon transform="translate(94 104) scale(.42)" points="66,0 266,0 254,40 94,40 79,90 239,90 200,220 0,220 12,180 172,180 187,130 27,130" style="fill:var(--em-core)" stroke="url(#s-edge)" stroke-width="5" stroke-linejoin="round"/>
         </svg>
         <svg class="hat" aria-hidden="true"><use href="#hat"/></svg>
+        <!-- Chrome: the emblem as a thick 3D chrome coin that sways, spins and catches the light (edge layers added in app.js) -->
+        <div class="coin" aria-hidden="true"><div class="coin-body">
+          <svg class="coin-face" viewBox="0 0 120 120">
+            <defs>
+              <linearGradient id="cn-body" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b4048"/><stop offset=".48" stop-color="#14161a"/><stop offset=".52" stop-color="#1d2025"/><stop offset="1" stop-color="#050506"/></linearGradient>
+              <linearGradient id="cn-rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#8d96a3"/><stop offset=".55" stop-color="#e9edf2"/><stop offset="1" stop-color="#5b636e"/></linearGradient>
+              <linearGradient id="cn-s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".38" stop-color="#b3bac4"/><stop offset=".49" stop-color="#3a404a"/><stop offset=".53" stop-color="#16181c"/><stop offset=".64" stop-color="#7d8692"/><stop offset="1" stop-color="#fff"/></linearGradient>
+            </defs>
+            <g id="cn-art">
+              <polygon points="60,4 108.5,32 108.5,88 60,116 11.5,88 11.5,32" fill="url(#cn-body)" stroke="url(#cn-rim)" stroke-width="4" stroke-linejoin="round"/>
+              <polygon points="60,13 100.7,36.5 100.7,83.5 60,107 19.3,83.5 19.3,36.5" fill="none" stroke="rgba(255,255,255,.14)"/>
+              <polygon transform="translate(26.75 32.5) scale(.25)" points="66,0 266,0 254,40 94,40 79,90 239,90 200,220 0,220 12,180 172,180 187,130 27,130" fill="url(#cn-s)" stroke="#fff" stroke-opacity=".55" stroke-width="5" stroke-linejoin="round"/>
+            </g>
+          </svg>
+          <svg class="coin-face back" viewBox="0 0 120 120"><use href="#cn-art"/></svg>
+          <i class="coin-glint"></i>
+        </div></div>
         <svg class="mspark s1"><use href="#spark"/></svg><svg class="mspark s2"><use href="#spark"/></svg><svg class="mspark s3"><use href="#spark"/></svg>
         <h1 class="wordmark chrome-text">SHADYWARE</h1>
       </div>
-      <p class="kicker reveal" style="--i:2"><i></i>Premium Roblox Scripts<i></i></p>
+      <p class="xm-script reveal" style="--i:2" aria-hidden="true">Welcome home</p>
+    <p class="kicker reveal" style="--i:2"><i></i>Premium Roblox Scripts<i></i></p>
       <p class="slogan reveal" style="--i:3">Powerful. <b>Undetected.</b> Unmatched.</p>
 
       <div class="hero-actions reveal" style="--i:4">
@@ -175,6 +249,7 @@
 </div>
 
 <div class="toast" id="toast" role="status"></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script src="/app.js"></script>
 </body>
 </html>
