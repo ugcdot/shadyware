@@ -132,6 +132,11 @@
 .ch-sweep.go { animation:chsweep .9s var(--ease-io); }
 @keyframes chsweep { from { opacity:1; background-position:120% 0; } to { opacity:1; background-position:-20% 0; } }
 
+/* small chrome type (nav name, empty-state titles) gets a bright metal without the dark horizon band, which made it unreadable;
+   the footer gets a shadow so it reads over the bright smoke */
+[data-theme="chrome"] .brand-name, [data-theme="chrome"] .empty h3 { --liquid:linear-gradient(180deg,#fff 0%,#eef1f5 30%,#b9c0ca 55%,#eef1f5 80%,#fff 100%); }
+[data-theme="chrome"] .foot { color:#c3c9d2; text-shadow:0 1px 10px rgba(0,0,0,.95), 0 0 2px rgba(0,0,0,.9); }
+
 /* ---------- Scripts, Status ---------- */
 [data-theme="chrome"] .page-head h2 { letter-spacing:.06em; }
 [data-theme="chrome"] .search { border-radius:12px; }
