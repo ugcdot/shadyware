@@ -1,0 +1,338 @@
+/* ===================== World themes (worlds.js) =====================
+   Crimson, Ember, Gold, Lime, Royal, Violet, Ice, Sakura, Map and Mint each have their own Blender world behind the page,
+   their own fonts, panels, buttons and title, and their own loading screen that flies you into the world. */
+
+/* ---------- the world behind the page ---------- */
+.wscene, #wfx, .wb { display:none; }
+html.w-on .bg > .wscene { display:block; inset:auto; left:50%; top:50%; width:max(100vw, 177.78vh); height:auto; aspect-ratio:16/9;
+  translate:-50% -50%; transform:translate3d(calc(var(--wx,0) * -22px), calc(var(--wy,0) * -14px), 0) scale(1.05); }
+html.w-on #wfx { display:block; pointer-events:none; }
+html.w-on #silk, html.w-on #fx, html.w-on .dots, html.w-on .bg-media, html.w-on #snow { display:none; }
+html.w-on .grain { opacity:.035; }
+html.w-on .vignette { background:radial-gradient(ellipse 62% 48% at 50% 34%, rgba(0,0,0,var(--scrim,.4)), transparent 78%),
+  radial-gradient(130% 95% at 50% 42%, transparent 48%, rgba(0,0,0,.72) 100%); }
+.wimg { position:absolute; inset:0; background:var(--wimg) center/cover no-repeat; transform-origin:50% 45%; animation:wdrift 48s ease-in-out infinite alternate; }
+@keyframes wdrift { to { scale:1.07; translate:0 -1.2%; } }
+.whot { position:absolute; inset:0; mix-blend-mode:screen; pointer-events:none; }
+.whot i { position:absolute; left:var(--x); top:var(--y); width:var(--s); aspect-ratio:1; translate:-50% -50%; border-radius:50%; opacity:.5;
+  background:radial-gradient(circle, var(--c) 0%, color-mix(in srgb, var(--c) 40%, transparent) 26%, transparent 66%);
+  animation:var(--an) var(--d) ease-in-out infinite; animation-delay:var(--dl); }
+@keyframes wpulse { 50% { opacity:.9; scale:1.14; } }
+@keyframes wflick { 0%,100% { opacity:.65; } 7% { opacity:.15; } 9% { opacity:.75; } 41% { opacity:.6; } 43% { opacity:.1; } 45% { opacity:.7; } 47% { opacity:.25; } 49% { opacity:.7; } }
+@keyframes wcandle { 0%,100% { opacity:.7; scale:1; } 17% { opacity:.88; scale:1.05; } 31% { opacity:.55; scale:.96; } 52% { opacity:.92; scale:1.07; } 68% { opacity:.62; scale:.98; } 84% { opacity:.82; scale:1.03; } }
+.wfog { position:absolute; left:0; bottom:0; width:200%; height:42%; opacity:0; pointer-events:none;
+  background:radial-gradient(28% 55% at 12% 62%, var(--fogc), transparent 70%), radial-gradient(24% 48% at 36% 72%, var(--fogc), transparent 70%),
+    radial-gradient(30% 52% at 62% 64%, var(--fogc), transparent 70%), radial-gradient(22% 46% at 86% 70%, var(--fogc), transparent 70%);
+  animation:wfog 70s linear infinite; }
+.wscene.fog .wfog { opacity:1; }
+@keyframes wfog { to { translate:-50% 0; } }
+.waur { position:absolute; left:28%; right:22%; top:28%; bottom:36%; opacity:0; mix-blend-mode:screen; pointer-events:none; filter:blur(18px);
+  background:radial-gradient(40% 60% at 30% 50%, rgba(90,255,180,.55), transparent 70%), radial-gradient(35% 55% at 70% 45%, rgba(120,170,255,.45), transparent 70%);
+  animation:waur 9s ease-in-out infinite alternate; }
+.wscene.aur .waur { opacity:.65; }
+@keyframes waur { 50% { translate:6% -3%; filter:blur(18px) hue-rotate(40deg); } to { translate:-5% 2%; filter:blur(22px) hue-rotate(-30deg); } }
+html.rolling .wscene { transition:none; }
+
+/* the page stays hidden under the loading screen, then fades up */
+html.w-on .wrap { transition:opacity .9s var(--ease) .15s; }
+html.w-on body:not(.entered) .wrap { opacity:0; }
+
+/* ---------- loading screen: the world pushes in behind the title, then you fly through into it ---------- */
+html.w-on .boot { background:#000; backdrop-filter:none; -webkit-backdrop-filter:none; transition:opacity .9s var(--ease) .3s, visibility 1.2s; }
+html.w-on .boot-box { display:none; }
+html.w-on .wb { display:block; position:absolute; inset:0; overflow:hidden; color:#fff; transition:transform 1.3s var(--ease-io); }
+html.w-on .boot.gone .wb { transform:scale(1.35); }
+.wb-art { position:absolute; inset:-3%; background:var(--wimg) center/cover no-repeat; }
+.wb.run .wb-art { animation:wbpush 3.4s cubic-bezier(.2,.6,.2,1) both; }
+@keyframes wbpush { from { scale:1.28; filter:brightness(.15) blur(8px) saturate(.6); } to { scale:1.02; filter:brightness(.85) blur(0); } }
+.wb-shade { position:absolute; inset:0; background:radial-gradient(ellipse 58% 46% at 50% 50%, rgba(0,0,0,.6), rgba(0,0,0,.12) 72%, rgba(0,0,0,.55)); }
+.wb-mid { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:clamp(12px,2.2vh,20px); padding:0 20px 3vh; text-align:center;
+  transition:opacity .5s, filter .6s, transform .9s var(--ease-io); }
+html.w-on .boot.gone .wb-mid { opacity:0; filter:blur(10px); transform:scale(.86); }
+.wb-tag { display:flex; align-items:center; gap:14px; font:600 11px/1 var(--mono); letter-spacing:.5em; padding-left:.5em; text-transform:uppercase; color:var(--accent);
+  text-shadow:0 0 12px var(--accent), 0 2px 8px #000; }
+.wb-tag i { width:40px; height:1px; background:linear-gradient(90deg,transparent,var(--accent)); }
+.wb-tag i:last-child { background:linear-gradient(270deg,transparent,var(--accent)); }
+.wb-word { display:flex; font:var(--wb-font, 900 clamp(34px,7.4vw,96px)/1.1 var(--display)); letter-spacing:var(--wb-ls,.04em); }
+.wb-word span { display:inline-block; color:transparent; background:var(--chrome); -webkit-background-clip:text; background-clip:text; filter:var(--wm-shadow); }
+.wb-sub { font:500 12px/1 var(--font); letter-spacing:.42em; padding-left:.42em; text-transform:uppercase; color:rgba(255,255,255,.8); text-shadow:0 2px 10px #000; }
+.wb-bar { position:relative; width:min(440px,72vw); height:5px; margin-top:12px; border-radius:5px; background:var(--wb-track, rgba(255,255,255,.12)); box-shadow:0 2px 12px rgba(0,0,0,.6); }
+.wb-bar > i { position:absolute; inset:0; border-radius:inherit; transform-origin:left; scale:var(--p,0) 1; background:var(--wb-fill, var(--accent)); box-shadow:0 0 14px var(--accent); }
+.wb-bar > b { position:absolute; top:50%; left:calc(var(--p,0) * 100%); width:28px; height:28px; translate:-50% -50%; color:var(--wb-ic, var(--accent));
+  filter:drop-shadow(0 0 8px var(--accent)) drop-shadow(0 2px 4px #000); animation:wbbob 1.4s ease-in-out infinite; }
+.wb-bar > b svg { width:100%; height:100%; }
+@keyframes wbbob { 50% { translate:-50% -64%; rotate:-8deg; } }
+.wb-line { display:flex; gap:16px; align-items:center; font:500 11.5px/1 var(--mono); letter-spacing:.24em; text-transform:uppercase; color:rgba(255,255,255,.75); text-shadow:0 2px 8px #000; }
+.wb-line #wb-msg { min-width:16em; text-align:right; transition:opacity .18s, translate .18s; }
+.wb-line #wb-msg.swap { opacity:0; translate:0 4px; }
+.wb-line b { color:#fff; min-width:3.6em; text-align:left; font-weight:500; }
+.wb.run .wb-tag { animation:wbfade .8s .25s both; }
+.wb.run .wb-word span { animation:var(--wb-in, wbrise) 1s var(--ease) both; animation-delay:calc(.5s + var(--i) * 75ms); }
+.wb.run .wb-sub, .wb.run .wb-bar, .wb.run .wb-line { animation:wbfade .8s 1.1s both; }
+@keyframes wbfade { from { opacity:0; translate:0 10px; } }
+@keyframes wbrise { from { opacity:0; transform:translateY(.4em); filter:blur(12px); } }
+@keyframes wbneon { 0% { opacity:0; } 10% { opacity:.9; } 14% { opacity:.1; } 30% { opacity:1; } 34% { opacity:.3; } 40%,100% { opacity:1; } }
+@keyframes wbheat { from { opacity:0; transform:translateY(.25em) scale(1.1); filter:brightness(4) blur(10px); } 60% { filter:brightness(1.8) blur(0); } }
+@keyframes wbdrop { from { opacity:0; transform:translateY(-.9em) rotateX(90deg); } 70% { transform:translateY(.06em); } }
+@keyframes wbdrip { from { opacity:0; transform:translateY(-.5em) scaleY(1.5); transform-origin:50% 0; } 60% { transform:translateY(.08em) scaleY(.92); } }
+@keyframes wbshard { from { opacity:0; transform:scale(2.4) rotate(18deg); filter:blur(10px) brightness(2); } }
+@keyframes wbfrost { from { opacity:0; transform:scale(1.15); filter:blur(16px) brightness(3); } }
+@keyframes wbbrush { from { clip-path:inset(0 100% 0 0); opacity:.4; transform:translateX(-.15em); } }
+@keyframes wbink { from { clip-path:inset(0 100% 0 0); filter:blur(3px); } }
+@keyframes wbsprout { from { opacity:0; transform:scaleY(0) translateY(.2em); transform-origin:50% 100%; } 55% { opacity:1; transform:scaleY(1.18); transform-origin:50% 100%; } 75% { transform:scaleY(.94); transform-origin:50% 100%; } }
+@media (max-width:760px) { .wb-line { letter-spacing:.16em; gap:10px; } .wb-line #wb-msg { min-width:0; } .wb-tag { letter-spacing:.32em; } }
+
+/* ===================== CRIMSON: neon city ===================== */
+:root[data-theme="crimson"] {
+  --display:Orbitron, Unbounded, sans-serif; --bg:#08020a; --scene:#08020a; --scrim:.45;
+  --surface:rgba(16,3,10,.62); --surface-hi:rgba(22,5,14,.95);
+  --text:#ffeef3; --text-2:#dca7b7; --text-3:#9d6a7a;
+  --chrome:linear-gradient(180deg,#fff,#ffd0dc 45%,#ff6d8f 60%,#ffe6ec);
+  --btn-bg:linear-gradient(180deg,#ff5b7e,#e0163f); --btn-ink:#fff;
+  --btn-sh:inset 0 0 0 1px #ffa3b8, 0 0 16px rgba(255,46,87,.65), 0 0 42px -8px rgba(255,46,87,.9);
+  --btn-sh-hi:inset 0 0 0 1px #fff, 0 0 24px rgba(255,46,87,.9), 0 0 60px -6px rgba(255,46,87,1);
+  --wm-shadow:none; --h-shadow:none;
+  --em-a:#2a0612; --em-b:#0c0206; --em-c:#160409; --em-d:#040102; --em-e:#ff9ab2; --em-f:#ff2e57; --em-g:#ffd0dc; --em-h:#8a0f2a; --em-core:#ff2e57;
+  --wb-in:wbneon; --wb-fill:linear-gradient(180deg,#fff 0 35%,#ff2e57 70%); }
+[data-theme="crimson"] .chrome-text, [data-theme="crimson"] .wb-word span { background:none; color:#fff3f6; -webkit-text-fill-color:#fff3f6; filter:none;
+  text-shadow:0 0 2px #fff, 0 0 8px #ff4d73, 0 0 20px #ff2e57, 0 0 44px #ff2e57, 0 0 90px rgba(255,46,87,.55); }
+[data-theme="crimson"] .chrome-text { animation:neon 7s infinite; }
+[data-theme="crimson"] .wordmark { letter-spacing:.04em; }
+@keyframes neon { 0%,17%,21%,61%,65%,100% { opacity:1; } 19%,63% { opacity:.5; } 62% { opacity:.85; } }
+[data-theme="crimson"] .panel { box-shadow:var(--sh-1), 0 0 0 1px rgba(255,46,87,.42), 0 0 26px -8px rgba(255,46,87,.6), inset 0 0 30px -16px rgba(255,46,87,.75); }
+[data-theme="crimson"] .panel:hover { box-shadow:var(--sh-1), 0 0 0 1px rgba(255,120,150,.8), 0 0 34px -6px rgba(255,46,87,.85), inset 0 0 34px -14px rgba(255,46,87,.9); }
+[data-theme="crimson"] .btn:not(.discord):not(.done) { text-shadow:0 0 8px rgba(255,255,255,.7); letter-spacing:.04em; }
+[data-theme="crimson"] .btn.glass { background:rgba(255,46,87,.06); box-shadow:inset 0 0 0 1px #ff4d73, 0 0 14px -2px rgba(255,46,87,.7); }
+[data-theme="crimson"] .tab-ind { background:rgba(255,46,87,.14); box-shadow:inset 0 0 0 1px rgba(255,46,87,.7), 0 0 18px -4px #ff2e57; }
+[data-theme="crimson"] .sb b, [data-theme="crimson"] .feat h3 { font-family:Orbitron, sans-serif; letter-spacing:.03em; text-shadow:0 0 10px rgba(255,46,87,.7); }
+
+/* ===================== EMBER: the volcano forge ===================== */
+:root[data-theme="ember"] {
+  --display:Bungee, Unbounded, sans-serif; --bg:#0a0402; --scene:#0a0402; --scrim:.42;
+  --surface:rgba(22,8,4,.66); --surface-hi:rgba(28,10,5,.95);
+  --text:#fff1e4; --text-2:#dcaa88; --text-3:#9a6c50;
+  --chrome:linear-gradient(180deg,#fff7c4 0%,#ffd04a 24%,#ff8a1f 48%,#e0360a 70%,#6e1204 100%);
+  --btn-bg:linear-gradient(90deg,#ff3d0a,#ffb02e,#ff5a10,#ffd04a,#ff3d0a); --btn-ink:#2a0800;
+  --btn-sh:inset 0 1px 0 rgba(255,240,180,.8), inset 0 -2px 0 rgba(120,20,0,.5), 0 0 22px -4px rgba(255,100,20,.8);
+  --btn-sh-hi:inset 0 1px 0 #fff3c0, inset 0 -2px 0 rgba(120,20,0,.5), 0 0 34px -2px rgba(255,120,30,1);
+  --wm-shadow:drop-shadow(0 2px 0 #4a0c02) drop-shadow(0 4px 0 #2a0601) drop-shadow(0 0 22px rgba(255,90,20,.6)) drop-shadow(0 14px 22px rgba(0,0,0,.9));
+  --h-shadow:drop-shadow(0 2px 0 #4a0c02) drop-shadow(0 0 16px rgba(255,90,20,.5));
+  --em-a:#3a1206; --em-b:#140502; --em-c:#200803; --em-d:#060100; --em-e:#ffd04a; --em-f:#ff5a10; --em-g:#ffb02e; --em-h:#7a1804; --em-core:#ff6a1a;
+  --wb-in:wbheat; --wb-fill:linear-gradient(90deg,#7a1404,#ff3d0a 30%,#ffb02e 60%,#fff3b0); }
+[data-theme="ember"] .chrome-text, [data-theme="ember"] .wb-word span { background:var(--chrome); background-size:100% 260%; -webkit-background-clip:text; background-clip:text; animation:lava 5s ease-in-out infinite alternate; }
+@keyframes lava { from { background-position:0 0; } to { background-position:0 100%; } }
+[data-theme="ember"] .panel { box-shadow:var(--sh-1), 0 0 0 1px rgba(255,110,50,.18), inset 0 -2px 0 rgba(255,106,40,.7), inset 0 -30px 34px -30px rgba(255,90,20,.7); }
+[data-theme="ember"] .panel:hover { box-shadow:var(--sh-1), 0 0 0 1px rgba(255,140,60,.5), inset 0 -2px 0 #ff8a1f, inset 0 -44px 40px -34px rgba(255,100,20,.9), 0 0 30px -10px rgba(255,90,20,.8); }
+[data-theme="ember"] .btn:not(.glass):not(.discord):not(.done) { background-size:300% 100%; animation:lavabtn 6s linear infinite; }
+@keyframes lavabtn { to { background-position:300% 0; } }
+[data-theme="ember"] .btn.glass { background:rgba(40,10,4,.5); box-shadow:inset 0 0 0 1px rgba(255,120,50,.55), 0 0 18px -6px rgba(255,90,20,.7); }
+[data-theme="ember"] .sb b, [data-theme="ember"] .feat h3 { font-family:Bungee, sans-serif; font-weight:400; color:#ffcf7a; text-shadow:0 0 12px rgba(255,100,20,.55); }
+
+/* ===================== GOLD: the treasure vault ===================== */
+:root[data-theme="gold"] {
+  --display:"Cinzel Decorative", Cinzel, serif; --bg:#0a0703; --scene:#0a0703; --scrim:.5;
+  --surface:rgba(22,14,5,.66); --surface-hi:rgba(28,18,7,.96);
+  --text:#fff6e0; --text-2:#d8c092; --text-3:#9a845a;
+  --chrome:linear-gradient(180deg,#fffbe0 0%,#ffe08a 24%,#d99a2b 47%,#7e4c0e 52%,#f3c25a 74%,#fff2b8 100%);
+  --btn-bg:linear-gradient(180deg,#fff2b0,#f2c14e 40%,#b47a1c 52%,#e9b44a 80%,#fbe08a); --btn-ink:#2a1800;
+  --btn-sh:inset 0 1px 0 #fffbe0, inset 0 -1px 0 rgba(90,50,0,.6), 0 8px 26px -10px rgba(255,190,80,.8);
+  --btn-sh-hi:inset 0 1px 0 #fff, inset 0 -1px 0 rgba(90,50,0,.6), 0 10px 34px -8px rgba(255,200,90,1);
+  --wm-shadow:drop-shadow(0 1px 0 #a8701e) drop-shadow(0 2px 0 #7a4c10) drop-shadow(0 3px 0 #4a2c08) drop-shadow(0 0 28px rgba(255,190,80,.35)) drop-shadow(0 14px 24px rgba(0,0,0,.92));
+  --h-shadow:drop-shadow(0 1px 0 #a8701e) drop-shadow(0 2px 0 #4a2c08) drop-shadow(0 8px 16px rgba(0,0,0,.9));
+  --em-a:#3a2808; --em-b:#140c02; --em-c:#241704; --em-d:#060400; --em-e:#fffbe0; --em-f:#b47a1c; --em-g:#ffe08a; --em-h:#6a420c; --em-core:#ffc53d;
+  --wb-in:wbdrop; --wb-fill:linear-gradient(180deg,#fff2b0,#f2c14e 45%,#b47a1c 55%,#fbe08a); }
+[data-theme="gold"] .panel { --bk:#ffd27a; box-shadow:var(--sh-1), inset 0 0 0 1px rgba(255,205,110,.55), inset 0 0 0 4px rgba(20,12,4,.55), inset 0 0 0 5px rgba(255,205,110,.22); }
+[data-theme="gold"] .panel:hover { box-shadow:var(--sh-2), inset 0 0 0 1px rgba(255,225,150,.9), inset 0 0 0 4px rgba(20,12,4,.55), inset 0 0 0 5px rgba(255,205,110,.45); }
+[data-theme="gold"] .page-head h2, [data-theme="gold"] .feat h3, [data-theme="gold"] .sb b, [data-theme="gold"] .brand-name { font-family:Cinzel, serif; font-weight:900; }
+[data-theme="gold"] .feat h3, [data-theme="gold"] .sb b { color:#ffe08a; }
+[data-theme="gold"] .btn.glass { background:rgba(30,20,6,.5); box-shadow:inset 0 0 0 1px rgba(255,205,110,.6); color:#ffe9b0; }
+
+/* ===================== LIME: the toxic swamp ===================== */
+:root[data-theme="lime"] {
+  --display:"Rubik Wet Paint", Unbounded, sans-serif; --bg:#020a04; --scene:#020a04; --scrim:.45; --fogc:rgba(150,255,80,.16);
+  --surface:rgba(4,16,7,.64); --surface-hi:rgba(6,20,9,.95);
+  --text:#efffef; --text-2:#a8d0a2; --text-3:#6f9468;
+  --chrome:linear-gradient(180deg,#f6ffd0 0%,#d2ff5a 38%,#7fdc1a 66%,#2f7a0a 100%);
+  --btn-bg:radial-gradient(circle at 22% 30%, rgba(255,255,255,.75) 0 3px, transparent 4px), radial-gradient(circle at 70% 64%, rgba(255,255,255,.5) 0 2px, transparent 3px),
+    linear-gradient(180deg,#e2ff6a,#8fe01e 58%,#4a9e0c); --btn-ink:#0a2200;
+  --btn-sh:inset 0 1px 0 rgba(255,255,230,.9), inset 0 -2px 0 rgba(20,70,0,.5), 0 0 24px -6px rgba(170,255,60,.85);
+  --btn-sh-hi:inset 0 1px 0 #fff, inset 0 -2px 0 rgba(20,70,0,.5), 0 0 36px -4px rgba(180,255,70,1);
+  --wm-shadow:drop-shadow(0 0 16px rgba(170,255,60,.55)) drop-shadow(0 3px 0 #1a4a04) drop-shadow(0 14px 20px rgba(0,0,0,.9));
+  --h-shadow:drop-shadow(0 0 12px rgba(170,255,60,.45)) drop-shadow(0 2px 0 #1a4a04);
+  --em-a:#123a06; --em-b:#041402; --em-c:#082404; --em-d:#010600; --em-e:#d2ff5a; --em-f:#4a9e0c; --em-g:#a8ff30; --em-h:#1a4a04; --em-core:#a3e635;
+  --wb-in:wbdrip; --wb-ls:.03em;
+  --wb-fill:radial-gradient(circle at 20% 50%, #fff8 0 1.5px, transparent 2px) 0 0/22px 100%, linear-gradient(180deg,#e2ff6a,#7fdc1a); }
+[data-theme="lime"] .wordmark, [data-theme="lime"] .page-head h2 { letter-spacing:.03em; font-weight:400; }
+[data-theme="lime"] .panel { box-shadow:var(--sh-1), 0 0 0 1px rgba(160,255,60,.25), 0 0 30px -14px rgba(160,255,60,.7); }
+[data-theme="lime"] .panel:not(.card):not(.theme-menu)::after { content:""; position:absolute; left:6%; right:6%; top:-1px; height:18px; pointer-events:none; transform-origin:50% 0;
+  background:radial-gradient(3px 7px at 8% 0, #a8ff30 96%, transparent), radial-gradient(4px 12px at 22% 0, #a8ff30 96%, transparent), radial-gradient(3px 5px at 37% 0, #a8ff30 96%, transparent),
+    radial-gradient(5px 15px at 55% 0, #a8ff30 96%, transparent), radial-gradient(3px 8px at 71% 0, #a8ff30 96%, transparent), radial-gradient(4px 11px at 89% 0, #a8ff30 96%, transparent),
+    linear-gradient(#a8ff30, #a8ff30) 0 0/100% 1.5px no-repeat;
+  filter:drop-shadow(0 0 5px rgba(168,255,48,.8)); opacity:.85; animation:drip 4.5s ease-in-out infinite; }
+@keyframes drip { 50% { scale:1 1.45; } }
+[data-theme="lime"] .btn.glass { background:rgba(10,30,8,.5); box-shadow:inset 0 0 0 1px rgba(170,255,60,.55), 0 0 16px -6px rgba(170,255,60,.8); }
+[data-theme="lime"] .feat h3, [data-theme="lime"] .sb b { color:#d2ff5a; text-shadow:0 0 12px rgba(170,255,60,.5); }
+
+/* ===================== ROYAL: the moonlit castle ===================== */
+:root[data-theme="royal"] {
+  --display:Cinzel, serif; --bg:#03051a; --scene:#03051a; --scrim:.38; --fogc:rgba(170,190,255,.14);
+  --surface:rgba(8,12,38,.66); --surface-hi:rgba(10,15,46,.96);
+  --text:#eef2ff; --text-2:#a9b4e0; --text-3:#6e78a6;
+  --chrome:linear-gradient(180deg,#ffffff 0%,#e3e9ff 30%,#9aa8ff 47%,#2c3aa8 52%,#bcc6ff 75%,#ffffff 100%);
+  --btn-bg:linear-gradient(180deg,#6b78ff,#3440d0 55%,#1e2690); --btn-ink:#fff6dc;
+  --btn-sh:inset 0 0 0 1px #ffd27a, inset 0 2px 0 rgba(255,255,255,.35), 0 8px 26px -10px rgba(100,120,255,.9);
+  --btn-sh-hi:inset 0 0 0 1px #ffe7b0, inset 0 2px 0 rgba(255,255,255,.4), 0 10px 34px -8px rgba(120,140,255,1), 0 0 22px -6px rgba(255,210,120,.7);
+  --wm-shadow:drop-shadow(0 1px 0 #ffd27a) drop-shadow(0 2px 0 #c58a2a) drop-shadow(0 3px 0 #6a4510) drop-shadow(0 0 26px rgba(140,160,255,.35)) drop-shadow(0 14px 22px rgba(0,0,0,.9));
+  --h-shadow:drop-shadow(0 1px 0 #ffd27a) drop-shadow(0 2px 0 #6a4510) drop-shadow(0 8px 16px rgba(0,0,0,.9));
+  --em-a:#1a2470; --em-b:#060a2a; --em-c:#0c1240; --em-d:#020410; --em-e:#ffe7b0; --em-f:#c58a2a; --em-g:#ffd27a; --em-h:#6a4510; --em-core:#7c8bff;
+  --wb-fill:linear-gradient(90deg,#c58a2a,#ffe7b0 50%,#c58a2a); --wb-ic:#ffd27a; }
+[data-theme="royal"] .panel { --bk:#ffd27a; box-shadow:var(--sh-1), inset 0 0 0 1px rgba(255,210,120,.5), inset 0 0 0 3px rgba(8,12,38,.7), inset 0 0 0 4px rgba(255,210,120,.22); }
+[data-theme="royal"] .panel:hover { box-shadow:var(--sh-2), inset 0 0 0 1px rgba(255,225,160,.9), inset 0 0 0 3px rgba(8,12,38,.7), inset 0 0 0 4px rgba(255,210,120,.45); }
+[data-theme="royal"] .wordmark { letter-spacing:.06em; }
+[data-theme="royal"] .feat h3, [data-theme="royal"] .sb b, [data-theme="royal"] .brand-name { font-family:Cinzel, serif; font-weight:900; }
+[data-theme="royal"] .feat h3, [data-theme="royal"] .sb b { color:#ffe7b0; }
+[data-theme="royal"] .btn.glass { background:rgba(10,15,46,.55); box-shadow:inset 0 0 0 1px rgba(255,210,120,.6); color:#ffe7b0; }
+/* a gold crown floats over the title */
+[data-theme="royal"] .mark::before { content:""; position:absolute; left:50%; top:clamp(-4px,.2vw,4px); width:clamp(46px,6vw,74px); aspect-ratio:24/18; translate:-50% 0; z-index:2;
+  background:linear-gradient(180deg,#fff6c8,#ffd27a 45%,#b4781c 55%,#ffe7a0);
+  -webkit-mask:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 18'><path d='M1 15h22l1-12-6 5-6-8-6 8-6-5z M2 16.5h20v1.5H2z'/></svg>") center/contain no-repeat;
+  mask:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 18'><path d='M1 15h22l1-12-6 5-6-8-6 8-6-5z M2 16.5h20v1.5H2z'/></svg>") center/contain no-repeat;
+  filter:drop-shadow(0 0 12px rgba(255,210,120,.6)) drop-shadow(0 4px 6px rgba(0,0,0,.8)); animation:crown 4s ease-in-out infinite; }
+@keyframes crown { 50% { translate:-50% -6px; rotate:-3deg; } }
+
+/* ===================== VIOLET: the crystal planet ===================== */
+:root[data-theme="violet"] {
+  --display:Audiowide, Unbounded, sans-serif; --bg:#06020e; --scene:#06020e; --scrim:.38;
+  --surface:rgba(16,6,30,.6); --surface-hi:rgba(20,8,36,.95);
+  --text:#f6eeff; --text-2:#c2aadf; --text-3:#8670a6;
+  --chrome:linear-gradient(100deg,#ffffff 0%,#e3c2ff 18%,#b67dff 36%,#ff8ff0 54%,#9fd8ff 72%,#ffffff 90%);
+  --btn-bg:linear-gradient(135deg,#f6e6ff 0%,#c89aff 30%,#8a4dff 50%,#e879f9 72%,#ffe0ff 100%); --btn-ink:#1a0530;
+  --btn-sh:inset 0 1px 0 #fff, inset 0 -1px 0 rgba(60,0,100,.45), 0 0 24px -6px rgba(182,125,255,.9);
+  --btn-sh-hi:inset 0 1px 0 #fff, inset 0 -1px 0 rgba(60,0,100,.45), 0 0 36px -4px rgba(232,121,249,1);
+  --wm-shadow:drop-shadow(0 2px 0 #4a1a8a) drop-shadow(0 4px 0 #24084a) drop-shadow(0 0 24px rgba(182,125,255,.55)) drop-shadow(0 14px 22px rgba(0,0,0,.9));
+  --h-shadow:drop-shadow(0 2px 0 #4a1a8a) drop-shadow(0 0 16px rgba(182,125,255,.45));
+  --em-a:#3a1470; --em-b:#12042a; --em-c:#200a44; --em-d:#06010e; --em-e:#ffe0ff; --em-f:#8a4dff; --em-g:#ff8ff0; --em-h:#4a1a8a; --em-core:#b67dff;
+  --wb-in:wbshard; --wb-fill:linear-gradient(90deg,#b67dff,#ff8ff0,#9fd8ff,#b67dff); }
+[data-theme="violet"] .chrome-text, [data-theme="violet"] .wb-word span { background:var(--chrome); background-size:220% 100%; -webkit-background-clip:text; background-clip:text; animation:prism 8s linear infinite; }
+@keyframes prism { to { background-position:220% 0; } }
+[data-theme="violet"] .panel { box-shadow:var(--sh-1), 0 0 30px -16px rgba(182,125,255,.8); }
+[data-theme="violet"] .panel::before { background:conic-gradient(from var(--ang), rgba(182,125,255,.55), rgba(255,143,240,.6), rgba(159,216,255,.55), rgba(182,125,255,.15) 40%, rgba(182,125,255,.55)); animation-play-state:running; animation-duration:9s; }
+[data-theme="violet"] .btn:not(.glass):not(.discord):not(.done) { background-size:200% 200%; animation:facet 5s ease-in-out infinite alternate; }
+@keyframes facet { to { background-position:100% 100%; } }
+[data-theme="violet"] .btn.glass { background:rgba(30,10,56,.45); box-shadow:inset 0 0 0 1px rgba(200,150,255,.55), 0 0 16px -6px rgba(182,125,255,.8); }
+[data-theme="violet"] .feat h3, [data-theme="violet"] .sb b { font-family:Audiowide, sans-serif; font-weight:400; color:#e3c2ff; }
+
+/* ===================== ICE: the glacier cave ===================== */
+:root[data-theme="ice"] {
+  --display:"Exo 2", Unbounded, sans-serif; --bg:#010812; --scene:#010812; --scrim:.55;
+  --surface:rgba(6,26,44,.58); --surface-hi:rgba(12,34,54,.95);
+  --text:#f2faff; --text-2:#b4d0e2; --text-3:#7a98ac;
+  --chrome:linear-gradient(180deg,#ffffff 0%,#e8f8ff 34%,#8fd6ff 50%,#3d8fd0 54%,#c8ecff 76%,#ffffff 100%);
+  --btn-bg:linear-gradient(180deg,#ffffff,#c8eeff 44%,#72c6f0 56%,#b4e6ff); --btn-ink:#06263c;
+  --btn-sh:inset 0 1px 0 #fff, inset 0 -1px 0 rgba(0,60,100,.4), 0 0 22px -6px rgba(125,211,252,.9);
+  --btn-sh-hi:inset 0 1px 0 #fff, inset 0 -1px 0 rgba(0,60,100,.4), 0 0 34px -4px rgba(160,225,255,1);
+  --wm-shadow:drop-shadow(0 1px 0 #bfe8ff) drop-shadow(0 2px 0 #6fb4e0) drop-shadow(0 3px 0 #2f6c9e) drop-shadow(0 0 24px rgba(140,220,255,.45)) drop-shadow(0 14px 22px rgba(0,10,30,.9));
+  --h-shadow:drop-shadow(0 1px 0 #bfe8ff) drop-shadow(0 2px 0 #2f6c9e) drop-shadow(0 8px 16px rgba(0,10,30,.9));
+  --em-a:#2a5c88; --em-b:#071a2c; --em-c:#0e2a44; --em-d:#020a12; --em-e:#ffffff; --em-f:#3d8fd0; --em-g:#c8ecff; --em-h:#1a4a70; --em-core:#7dd3fc;
+  --wb-in:wbfrost; --wb-font:italic 900 clamp(34px,7.4vw,96px)/1.1 var(--display); --wb-fill:linear-gradient(90deg,#3d8fd0,#c8ecff 70%,#fff); }
+[data-theme="ice"] .wordmark, [data-theme="ice"] .page-head h2, [data-theme="ice"] .brand-name { font-style:italic; }
+[data-theme="ice"] .panel:not(.nav) { backdrop-filter:blur(22px) saturate(150%); -webkit-backdrop-filter:blur(22px) saturate(150%); }   /* never the nav: on phones it would trap the bottom tab bar */
+[data-theme="ice"] .panel {
+  box-shadow:var(--sh-1), inset 0 0 0 1px rgba(220,245,255,.32), inset 0 1px 20px rgba(200,240,255,.16); }
+[data-theme="ice"] .panel:hover { box-shadow:var(--sh-2), inset 0 0 0 1px rgba(235,250,255,.6), inset 0 1px 26px rgba(200,240,255,.26); }
+/* icicles hang under the nav */
+[data-theme="ice"] .nav::after { content:""; position:absolute; left:4%; right:4%; top:100%; height:16px; pointer-events:none; opacity:.85;
+  background:linear-gradient(180deg, rgba(230,248,255,.85), rgba(160,220,255,0));
+  clip-path:polygon(0 0,100% 0,100% 0,98% 60%,96% 0,91% 0,89% 90%,87% 0,80% 0,78.5% 45%,77% 0,68% 0,66% 100%,64% 0,55% 0,54% 40%,53% 0,44% 0,42% 75%,40% 0,31% 0,30% 50%,29% 0,20% 0,18% 95%,16% 0,9% 0,8% 45%,7% 0,3% 0,2% 70%,1% 0); }
+[data-theme="ice"] .btn.glass { background:rgba(160,220,255,.08); box-shadow:inset 0 0 0 1px rgba(200,240,255,.55); }
+[data-theme="ice"] .feat h3, [data-theme="ice"] .sb b { font-family:"Exo 2", sans-serif; font-style:italic; font-weight:900; color:#dff4ff; }
+
+/* ===================== SAKURA: the blossom garden at sunset ===================== */
+:root[data-theme="sakura"] {
+  --display:"Shippori Mincho B1", serif; --bg:#120510; --scene:#120510; --scrim:.38;
+  --surface:rgba(36,10,26,.6); --surface-hi:rgba(42,12,30,.96);
+  --text:#fff0f5; --text-2:#e4b0c4; --text-3:#a8778a;
+  --chrome:linear-gradient(180deg,#ffffff 0%,#ffe4ee 34%,#ff9cbe 54%,#d94f80 70%,#ffd6e4 100%);
+  --btn-bg:linear-gradient(180deg,#ff5a78,#c8102e 60%,#8a0a1f); --btn-ink:#fff4f6;
+  --btn-sh:inset 0 0 0 1px rgba(255,210,140,.7), inset 0 1px 0 rgba(255,255,255,.5), 0 8px 26px -10px rgba(255,80,120,.9);
+  --btn-sh-hi:inset 0 0 0 1px #ffe2a8, inset 0 1px 0 rgba(255,255,255,.6), 0 10px 34px -8px rgba(255,100,140,1);
+  --wm-shadow:drop-shadow(0 1px 0 #ffd3e2) drop-shadow(0 2px 0 #c2406e) drop-shadow(0 3px 0 #6e1a38) drop-shadow(0 0 26px rgba(255,140,180,.4)) drop-shadow(0 14px 22px rgba(30,0,10,.85));
+  --h-shadow:drop-shadow(0 1px 0 #ffd3e2) drop-shadow(0 2px 0 #6e1a38) drop-shadow(0 8px 16px rgba(30,0,10,.85));
+  --em-a:#5a1430; --em-b:#1e0410; --em-c:#320a1c; --em-d:#0a0105; --em-e:#ffe4ee; --em-f:#c8102e; --em-g:#ff9cbe; --em-h:#6e1a38; --em-core:#ff7ab8;
+  --wb-in:wbbrush; --wb-fill:linear-gradient(90deg,#c8102e,#ff7ab8 60%,#ffe4ee); }
+[data-theme="sakura"] .kicker, [data-theme="sakura"] .wb-sub { font-family:"Kaushan Script", cursive; text-transform:none; letter-spacing:.06em; font-size:clamp(15px,1.6vw,19px); }
+[data-theme="sakura"] .panel { box-shadow:var(--sh-1), inset 0 0 0 1px rgba(255,160,200,.3), inset 0 2px 0 rgba(220,40,70,.9); }
+[data-theme="sakura"] .panel:hover { box-shadow:var(--sh-2), inset 0 0 0 1px rgba(255,190,215,.6), inset 0 2px 0 #ff3d5e; }
+/* a little cluster of petals on the corner of each panel */
+[data-theme="sakura"] .panel:not(.card):not(.theme-menu):not(.nav)::after { content:""; position:absolute; right:-6px; top:-8px; width:34px; height:26px; pointer-events:none;
+  background:radial-gradient(6px 3.5px at 30% 40%, #ffb7cf 96%, transparent), radial-gradient(5px 3px at 62% 30%, #ff8fb5 96%, transparent), radial-gradient(4px 2.5px at 55% 72%, #ffd9e6 96%, transparent);
+  filter:drop-shadow(0 2px 3px rgba(0,0,0,.5)); animation:petalsway 4s ease-in-out infinite; }
+@keyframes petalsway { 50% { rotate:12deg; translate:2px 1px; } }
+[data-theme="sakura"] .btn.glass { background:rgba(40,10,26,.5); box-shadow:inset 0 0 0 1px rgba(255,160,200,.55); color:#ffe4ee; }
+[data-theme="sakura"] .feat h3, [data-theme="sakura"] .sb b { font-family:"Shippori Mincho B1", serif; font-weight:800; color:#ffd6e4; }
+
+/* ===================== MAP: the explorer's chart ===================== */
+:root[data-theme="map"] {
+  --accent:#e0a83e; --accent2:#b3261e;
+  --display:"Pirata One", serif; --bg:#0b0705; --scene:#0b0705; --scrim:.35;
+  --surface-hi:#ead6aa;
+  --text:#f6e8cc; --text-2:#d2b98e; --text-3:#9c8460;
+  --chrome:linear-gradient(180deg,#fff4cc 0%,#f2cf7a 30%,#b8862e 51%,#7a5212 55%,#e6bb5e 78%,#fff0c0 100%);
+  --btn-bg:radial-gradient(circle at 50% 30%, rgba(255,255,255,.18), transparent 60%), linear-gradient(180deg,#c43c2c,#8e1b14); --btn-ink:#ffe9c2;
+  --btn-sh:inset 0 0 0 1px rgba(255,200,140,.4), inset 0 -2px 0 rgba(60,0,0,.5), 0 8px 22px -10px rgba(0,0,0,.9);
+  --btn-sh-hi:inset 0 0 0 1px rgba(255,220,160,.7), inset 0 -2px 0 rgba(60,0,0,.5), 0 10px 28px -8px rgba(200,60,40,.8);
+  --wm-shadow:drop-shadow(0 1px 0 #3a2410) drop-shadow(0 2px 0 #2a180a) drop-shadow(0 3px 0 #1a0e04) drop-shadow(0 0 22px rgba(255,190,90,.3)) drop-shadow(0 14px 22px rgba(0,0,0,.9));
+  --h-shadow:drop-shadow(0 1px 0 #3a2410) drop-shadow(0 2px 0 #1a0e04) drop-shadow(0 8px 16px rgba(0,0,0,.9));
+  --em-a:#6a4a20; --em-b:#2a1a08; --em-c:#3e2810; --em-d:#120a02; --em-e:#fff0c0; --em-f:#7a5212; --em-g:#e6bb5e; --em-h:#3a2410; --em-core:#c43c2c;
+  --wb-in:wbink; --wb-ls:.06em; --wb-track:repeating-linear-gradient(90deg, rgba(255,235,200,.35) 0 8px, transparent 8px 16px);
+  --wb-fill:repeating-linear-gradient(90deg, #e04a36 0 10px, transparent 10px 18px); --wb-ic:#f2cf7a; }
+.swatch[data-theme="map"] i { background:linear-gradient(135deg,#ead6aa 50%,#b3261e 50%); }
+/* panels are old parchment with burnt edges, written in ink */
+[data-theme="map"] .panel { --ink:58,34,14; --ink-solid:#3a220e; --text:#3a240f; --text-2:#6b4a28; --text-3:#8a6a44; --line:rgba(58,34,14,.18); --line-hi:rgba(58,34,14,.32);
+  --bk:#7a4a1c; --pill-base:rgba(255,248,230,.7); --ok:#1f7a3e; --warn:#9a5a06; --maint:#1f5fb0; --bad:#a3221a;
+  color:var(--text); font-family:"IM Fell English", Georgia, serif; background-color:#e6d1a4;
+  background-image:radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(120,70,20,.4) 100%), radial-gradient(circle at 20% 30%, rgba(160,110,50,.18), transparent 40%),
+    radial-gradient(circle at 80% 70%, rgba(160,110,50,.14), transparent 45%);
+  background-size:100% 100%; background-position:0 0;
+  backdrop-filter:none; -webkit-backdrop-filter:none; box-shadow:0 16px 30px -14px rgba(0,0,0,.95), inset 0 0 0 1px rgba(90,55,20,.4), inset 0 0 26px rgba(120,70,20,.35); }
+[data-theme="map"] .panel::before { opacity:.4; }
+[data-theme="map"] .panel .chrome-text { background:none; color:#3a220e; -webkit-text-fill-color:#3a220e; animation:none; }
+[data-theme="map"] .page-head h2, [data-theme="map"] .wordmark { letter-spacing:.04em; font-weight:400; }
+[data-theme="map"] .feat h3, [data-theme="map"] .sb b { font-family:"Pirata One", serif; font-weight:400; font-size:1.35em; color:#5a2a10; }
+[data-theme="map"] .ficon { background:rgba(120,70,20,.12); border-color:rgba(90,55,20,.35); }
+[data-theme="map"] .ficon svg { color:#a3221a; filter:none; }
+[data-theme="map"] .search input::placeholder { color:#8a6a44; }
+[data-theme="map"] .btn { font-family:"Pirata One", serif; font-weight:400; font-size:1.12em; letter-spacing:.04em; }
+[data-theme="map"] .btn.glass { background:rgba(40,24,10,.45); box-shadow:inset 0 0 0 1px rgba(240,200,120,.55); color:#f6e8cc; }
+[data-theme="map"] .tab-ind { background:rgba(120,70,20,.16); box-shadow:inset 0 0 0 1px rgba(90,55,20,.35); }
+[data-theme="map"] .tab-ind::after { background:#a3221a; box-shadow:none; }
+
+/* ===================== MINT: the mint garden in the morning ===================== */
+:root[data-theme="mint"] {
+  --display:Fredoka, Unbounded, sans-serif; --bg:#03110c; --scene:#03110c; --scrim:.4;
+  --surface:rgba(4,30,22,.58); --surface-hi:rgba(6,36,27,.95);
+  --text:#effff8; --text-2:#a9d9c4; --text-3:#6f9c88;
+  --chrome:linear-gradient(180deg,#ffffff 0%,#e4fff3 30%,#8ff0c4 50%,#1f9e6c 56%,#b8f7dc 80%,#ffffff 100%);
+  --btn-bg:linear-gradient(180deg,#c8ffe6,#5ef0b8 40%,#22c48c 100%); --btn-ink:#03291c;
+  --btn-sh:inset 0 1px 0 #fff, inset 0 -2px 0 rgba(0,80,50,.35), 0 8px 24px -10px rgba(62,230,176,.9);
+  --btn-sh-hi:inset 0 1px 0 #fff, inset 0 -2px 0 rgba(0,80,50,.35), 0 10px 32px -8px rgba(120,255,200,1);
+  --wm-shadow:drop-shadow(0 1px 0 #d4ffec) drop-shadow(0 2px 0 #2aa877) drop-shadow(0 3px 0 #0f5a3c) drop-shadow(0 0 24px rgba(120,255,200,.35)) drop-shadow(0 14px 22px rgba(0,20,12,.9));
+  --h-shadow:drop-shadow(0 1px 0 #d4ffec) drop-shadow(0 2px 0 #0f5a3c) drop-shadow(0 8px 16px rgba(0,20,12,.9));
+  --em-a:#1a6a4a; --em-b:#05261a; --em-c:#0c3e2a; --em-d:#020c08; --em-e:#e4fff3; --em-f:#1f9e6c; --em-g:#8ff0c4; --em-h:#0f5a3c; --em-core:#3ee6b0;
+  --wb-in:wbsprout; --wb-ls:.03em; --wb-fill:linear-gradient(90deg,#1f9e6c,#5ef0b8 60%,#e4fff3); --wb-ic:#8ff0b0; }
+[data-theme="mint"] .wordmark, [data-theme="mint"] .page-head h2, [data-theme="mint"] .brand-name { font-weight:700; letter-spacing:.02em; }
+[data-theme="mint"] .panel { box-shadow:var(--sh-1), inset 0 0 0 1px rgba(160,255,215,.26), inset 0 1px 0 rgba(230,255,245,.5); }
+[data-theme="mint"] .panel:hover { box-shadow:var(--sh-2), inset 0 0 0 1px rgba(180,255,225,.55), inset 0 1px 0 #fff; }
+/* a sprig of mint on the corner of each panel, swaying */
+[data-theme="mint"] .panel:not(.card):not(.theme-menu):not(.nav)::after { content:""; position:absolute; right:-8px; top:-12px; width:34px; height:34px; pointer-events:none; transform-origin:30% 90%;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Cpath d='M10 32C12 22 16 14 22 6' stroke='%23218a5c' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3Cpath d='M14 20C6 20 3 14 4 10c6 0 10 4 10 10z' fill='%2347c784'/%3E%3Cpath d='M17 15c1-7 7-10 12-9-1 6-6 9-12 9z' fill='%2366e09e'/%3E%3Cpath d='M22 7c-1-3 0-5 2-6 1 2 1 4-2 6z' fill='%238ff0b0'/%3E%3C/svg%3E") center/contain no-repeat;
+  filter:drop-shadow(0 2px 3px rgba(0,0,0,.55)); animation:mintsway 4.5s ease-in-out infinite; }
+@keyframes mintsway { 50% { rotate:9deg; } }
+/* grass tufts along the top of the tab bar */
+[data-theme="mint"] .nav::after { content:""; position:absolute; left:5%; right:5%; bottom:100%; height:9px; pointer-events:none; opacity:.9;
+  background:linear-gradient(0deg, #2fae72, #7ff0b0);
+  clip-path:polygon(0 100%,1.5% 10%,3% 100%,4% 40%,5.5% 100%,12% 100%,13% 0,14.5% 100%,16% 50%,17% 100%,29% 100%,30.5% 20%,32% 100%,44% 100%,45% 45%,46.5% 100%,47.5% 0,49% 100%,61% 100%,62.5% 30%,64% 100%,65% 60%,66% 100%,78% 100%,79.5% 10%,81% 100%,90% 100%,91% 50%,92.5% 100%,93.5% 15%,95% 100%,100% 100%); }
+[data-theme="mint"] .btn { font-family:Fredoka, sans-serif; font-weight:700; letter-spacing:.02em; }
+[data-theme="mint"] .btn.glass { background:rgba(10,50,36,.45); box-shadow:inset 0 0 0 1px rgba(160,255,215,.55); color:#e4fff3; }
+[data-theme="mint"] .tab-ind { background:rgba(62,230,176,.14); box-shadow:inset 0 0 0 1px rgba(120,255,200,.5); }
+[data-theme="mint"] .feat h3, [data-theme="mint"] .sb b { font-family:Fredoka, sans-serif; font-weight:700; color:#c8ffe6; }

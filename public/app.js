@@ -105,7 +105,7 @@ const silk = (() => {
     const t0 = performance.now();
     const frame = now => {
       const hc = document.documentElement.classList;
-      if (document.documentElement.dataset.theme === 'ocean' || hc.contains('b3-full') || hc.contains('xm-on')) return requestAnimationFrame(frame);   // hidden behind the beach or the Christmas scenes
+      if (document.documentElement.dataset.theme === 'ocean' || hc.contains('b3-full') || hc.contains('xm-on') || hc.contains('w-on')) return requestAnimationFrame(frame);   // hidden behind the beach, the Christmas scenes or a world
       const k = Math.min(innerWidth, innerHeight);
       mx += ((ptr.x * 2 - innerWidth) / k - mx) * 0.05;
       my += ((innerHeight - ptr.y * 2) / k - my) * 0.05;
@@ -140,7 +140,7 @@ const silk = (() => {
     dashes = Array.from({ length: w < 760 ? 3 : 7 }, () => newDash(true));
   };
   const frame = () => {
-    if (document.documentElement.dataset.theme === 'ocean' || document.documentElement.classList.contains('b3-full')) return requestAnimationFrame(frame);
+    if (document.documentElement.dataset.theme === 'ocean' || document.documentElement.classList.contains('b3-full') || document.documentElement.classList.contains('w-on')) return requestAnimationFrame(frame);
     t += 0.01;
     ctx.clearRect(0, 0, w, h);
     const px = (ptr.x / w - 0.5), py = (ptr.y / h - 0.5);
@@ -380,7 +380,7 @@ function xmasScene() {   // the scene for the open tab (Christmas theme, loading
 const xmasPreload = () => xm?.then(x => x && ['living', 'workshop', 'forest'].reduce((p, n) => p.then(() => new Promise(r => (window.requestIdleCallback || setTimeout)(r))).then(() => x.load(n)), Promise.resolve()).catch(() => {}));
 
 /* ---------- Themes ---------- */
-const THEMES = ['chrome', 'christmas', 'crimson', 'ember', 'gold', 'lime', 'mint', 'ocean', 'ice', 'royal', 'violet', 'sakura'];
+const THEMES = ['chrome', 'christmas', 'crimson', 'ember', 'gold', 'lime', 'mint', 'ocean', 'ice', 'royal', 'violet', 'sakura', 'map'];
 // Anime 3D beach behind the Ocean theme only (beach3d.js), loaded once. Every other theme keeps its own background.
 // If it can't load (no WebGL, CDN down) the old backgrounds stay: smoke column, and the flat beach for Ocean.
 const BEACH = ['ocean'];
@@ -402,6 +402,7 @@ function setTheme(t) {
   const root = document.documentElement;
   root.dataset.theme = t;
   localStorage.setItem('sw-theme', t);
+  worlds.set(t);   // a Blender world behind the page for the world themes (worlds.js)
   snow.toggle(t === 'christmas');
   if (t === 'ocean' && !root.classList.contains('b3-on')) beach.build();
   const cs = getComputedStyle(root);
@@ -440,10 +441,22 @@ const pick = t => {
   menu.hidden = true; themeBtn.setAttribute('aria-expanded', false);
   if (t === document.documentElement.dataset.theme) return;
   if (t === 'christmas' && entered && !xmIntro) return xmasIntro();   // switching to Christmas plays the street and the walk in
+  if (worlds.is(t) && entered && !xmIntro) return worldIntro(t);       // switching to a world plays its loading screen and flies you in
   if (rolling) return setTheme(t);
   roll(() => setTheme(t));   // plays even with reduce-motion on: it only runs on a click the user makes
 };
 $$('.swatch').forEach(b => b.onclick = () => pick(b.dataset.theme));
+let wIntro = 0;
+async function worldIntro(t) {
+  const id = ++wIntro;
+  enter.style.transition = 'none'; enter.firstElementChild.style.transition = 'none';   // the loading screen covers the page at once
+  enter.classList.remove('gone'); void enter.offsetWidth; enter.style.transition = enter.firstElementChild.style.transition = '';
+  scrollTo({ top: 0 }); setTheme(t); document.body.classList.remove('entered');
+  await worlds.play(2200);
+  if (id !== wIntro || !worlds.is()) return;
+  enter.classList.add('gone');
+  requestAnimationFrame(() => { document.body.classList.add('entered'); moveInd(); });
+}
 document.addEventListener('click', e => { if (!e.target.closest('.theme-pick')) { menu.hidden = true; themeBtn.setAttribute('aria-expanded', false); } });
 
 /* ---------- Tabs, with a sliding indicator ---------- */
@@ -612,7 +625,7 @@ const go = () => {
 };
 enter.onclick = go;   // a click skips it
 (() => {
-  const fill = $('#boot-fill'), pct = $('#boot-pct'), msg = $('#boot-msg'), t0 = performance.now(), dur = xmBoot ? 3000 : isChrome() ? 2400 : 900;
+  const fill = $('#boot-fill'), pct = $('#boot-pct'), msg = $('#boot-msg'), t0 = performance.now(), dur = xmBoot ? 3000 : isChrome() ? 2400 : worlds.is() ? 2800 : 900;
   if (isChrome()) silk.ignite(.25);
   if (xmBoot) trackDoor();
   (function tick(now) {
@@ -622,7 +635,8 @@ enter.onclick = go;   // a click skips it
     msg.textContent = p < 0.5 ? 'Loading' : p < 1 ? 'Connecting' : 'Ready';
     if (xmBoot) xbSet(p);
     if (isChrome()) cbSet(p);
-    if (p < 1) requestAnimationFrame(tick); else setTimeout(go, xmBoot ? 350 : isChrome() ? 420 : 180);
+    worlds.boot(p);
+    if (p < 1) requestAnimationFrame(tick); else setTimeout(go, xmBoot ? 350 : isChrome() || worlds.is() ? 420 : 180);
   })(t0);
 })();
 
