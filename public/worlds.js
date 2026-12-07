@@ -34,7 +34,7 @@ const worlds = (() => {
       hot: [[80, 27, 7, '#ffb347', 'wcandle', 1.6], [80, 30, 60, '#ff9c3a', 'wcandle', 2.3], [52, 52, 26, '#3ff0e0', 'wpulse', 5], [83, 66, 5, '#ff3a2a', 'wpulse', 1.8]] },
     mint: { name: 'Mint Garden', fx: 'mint', icon: 'leaf',
       msg: ['Watering the mint', 'Mowing the path', 'Opening the gate', 'Waking the butterflies', 'Welcome to the garden'],
-      hot: [[46.6, 45, 16, '#fff2c8', 'wpulse', 7], [46.8, 44.5, 2.6, '#ffc98a', 'wcandle', 1.9], [53.1, 44.5, 2.6, '#ffc98a', 'wcandle', 2.3], [65.6, 47.5, 6, '#ffd08a', 'wpulse', 4.5]] },
+      hot: [[70, 6, 26, '#fff6d8', 'wpulse', 7], [70, 6, 7, '#ffffff', 'wpulse', 3.5]] },
   };
   const ICON = {
     bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
