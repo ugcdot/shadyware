@@ -13,6 +13,8 @@ html.w-on .vignette { background:radial-gradient(ellipse 62% 48% at 50% 34%, rgb
   radial-gradient(130% 95% at 50% 42%, transparent 48%, rgba(0,0,0,.72) 100%); }
 .wimg { position:absolute; inset:0; background:var(--wimg) center/cover no-repeat; transform-origin:50% 45%; animation:wdrift 48s ease-in-out infinite alternate; }
 @keyframes wdrift { to { scale:1.07; translate:0 -1.2%; } }
+.wgl { position:absolute; inset:0; width:100%; height:100%; display:none; }   /* wind layer (worlds.js), shown once its picture is drawn */
+.wgl.on { display:block; }
 .whot { position:absolute; inset:0; mix-blend-mode:screen; pointer-events:none; }
 .whot i { position:absolute; left:var(--x); top:var(--y); width:var(--s); aspect-ratio:1; translate:-50% -50%; border-radius:50%; opacity:.5;
   background:radial-gradient(circle, var(--c) 0%, color-mix(in srgb, var(--c) 40%, transparent) 26%, transparent 66%);

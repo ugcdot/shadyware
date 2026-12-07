@@ -34,7 +34,7 @@ const worlds = (() => {
       hot: [[80, 27, 7, '#ffb347', 'wcandle', 1.6], [80, 30, 60, '#ff9c3a', 'wcandle', 2.3], [52, 52, 26, '#3ff0e0', 'wpulse', 5], [83, 66, 5, '#ff3a2a', 'wpulse', 1.8]] },
     mint: { name: 'Mint Garden', fx: 'mint', icon: 'leaf',
       msg: ['Watering the mint', 'Mowing the path', 'Opening the gate', 'Waking the butterflies', 'Welcome to the garden'],
-      hot: [[70, 6, 26, '#fff6d8', 'wpulse', 7], [70, 6, 7, '#ffffff', 'wpulse', 3.5]] },
+      hot: [[70, 6, 26, '#fff6d8', 'wpulse', 7], [70, 6, 7, '#ffffff', 'wpulse', 3.5]], wind: 1 },
   };
   const ICON = {
     bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
@@ -150,9 +150,59 @@ const worlds = (() => {
     else if (q.k === 'leaf') { q.rot += q.vr; q.fl += q.vf; leaf(q, a); }
     else if (q.k === 'glint') { star4(q.x, q.y, q.s * Math.sin(Math.PI * (1 - a)), q.c || '#fff3c4', Math.sin(Math.PI * (1 - a))); }
   }
+  /* ---------- wind: bends the plants in the picture (worlds with wind: 1). The wind map, <name>_wind.webp, comes from
+     shadyware-src/worlds/windmask.py: R = sway (tree crowns, bushes, vines), G = flutter (grass, flowers), B = bob (big front leaves). ---------- */
+  const wind = (() => {
+    const c = document.createElement('canvas'); c.className = 'wgl'; scene.querySelector('.wimg').append(c);
+    const gl = c.getContext('webgl', { alpha: false, antialias: false, depth: false, powerPreference: 'low-power' });
+    if (!gl) return null;
+    const VS = 'attribute vec2 p; varying vec2 uv; void main() { uv = p * .5 + .5; gl_Position = vec4(p, 0., 1.); }';
+    const FS = `precision mediump float; uniform sampler2D img, wmap; uniform float t; varying vec2 uv;
+      float h(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }   // Hoskins hash (sin hashes break on some GPUs)
+      float n(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+        return mix(mix(h(i), h(i + vec2(1., 0.)), f.x), mix(h(i + vec2(0., 1.)), h(i + 1.), f.x), f.y); }
+      void main() {
+        vec3 m = texture2D(wmap, uv).rgb;
+        float g = n(vec2(uv.x * 1.6 - t * .45, uv.y * 1.3 + t * .05)) * (.7 + .6 * n(vec2(t * .12, 3.)));   // gusts rolling in from the left
+        vec2 sw = vec2(g * 1.1 + .3 * sin(t * 1.3 + uv.y * 5. + uv.x * 3.), .22 * sin(t * 1.1 + uv.x * 6.))
+                + (vec2(n(uv * vec2(14., 10.) + t * vec2(1.1, .5)), n(uv * vec2(10., 14.) - t * vec2(.6, 1.))) - .5) * .7;   // crowns lean and rustle
+        float ph = uv.x * 16. + uv.y * 9. - t * 2.6 + n(uv * vec2(5., 12.) + vec2(t * .5, 0.)) * 3.;
+        vec2 fl = vec2(sin(ph) * .6 + g * .9, .15 * cos(ph));                                                 // ripples running through the grass
+        vec2 bb = vec2(sin(t * .8 + uv.x * 3.) * .7 + g * .6, cos(t * 1.15 + uv.x * 2.4) * .5);               // the big leaves bob
+        gl_FragColor = texture2D(img, uv - (m.r * sw * .0055 + m.g * fl * .0028 + m.b * bb * .005));
+      }`;
+    const pr = gl.createProgram();
+    for (const [k, s] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]]) { const o = gl.createShader(k); gl.shaderSource(o, s); gl.compileShader(o); gl.attachShader(pr, o); }
+    gl.bindAttribLocation(pr, 0, 'p'); gl.linkProgram(pr);
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null;
+    gl.useProgram(pr);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    gl.uniform1i(gl.getUniformLocation(pr, 'img'), 0); gl.uniform1i(gl.getUniformLocation(pr, 'wmap'), 1);
+    const uT = gl.getUniformLocation(pr, 't'), tex = [gl.createTexture(), gl.createTexture()];
+    let on = null, ready = false;
+    const fit = () => { const W = Math.min(1600, Math.round(c.parentNode.offsetWidth * Math.min(devicePixelRatio || 1, 2))); c.width = W; c.height = Math.round(W * 9 / 16); gl.viewport(0, 0, c.width, c.height); };
+    return {
+      set(name) {   // the world's picture and wind map, or null to turn it off
+        on = name; ready = false; c.classList.remove('on'); if (!name) return;
+        let got = 0;
+        [`/worlds/${name}.webp`, `/worlds/${name}_wind.webp`].forEach((src, i) => { const im = new Image(); im.onload = () => {
+          if (on !== name) return;
+          gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tex[i]); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+          gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, i ? gl.NONE : gl.BROWSER_DEFAULT_WEBGL);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im);
+          for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+          if (++got === 2) { ready = true; fit(); }
+        }; im.src = src; });
+      },
+      fit() { if (on) fit(); },
+      draw() { if (!ready) return; gl.uniform1f(uT, performance.now() / 1000 % 3600); gl.drawArrays(gl.TRIANGLES, 0, 3); c.classList.add('on'); },
+    };
+  })();
   function frame() {
     raf = requestAnimationFrame(frame);
     if (document.hidden) return;
+    wind?.draw();
     t += 1 / 60;
     gx += (px - gx) * .04; gy += (py - gy) * .04;
     scene.style.setProperty('--wx', gx.toFixed(3)); scene.style.setProperty('--wy', gy.toFixed(3));
@@ -186,7 +236,7 @@ const worlds = (() => {
     cv.width = w * d; cv.height = h * d; ctx.setTransform(d, 0, 0, d, 0, 0);
     if (cur) { const f = FX[W[cur].fx], n = w < 760 ? Math.round(f.n * .55) : f.n; parts = Array.from({ length: n }, () => f.make(true)); }
   }
-  addEventListener('resize', size);
+  addEventListener('resize', () => { size(); wind?.fit(); });
   addEventListener('pointermove', e => { px = e.clientX / innerWidth - .5; py = e.clientY / innerHeight - .5; }, { passive: true });
   addEventListener('pointerdown', e => { if (cur && !e.target.closest?.('#enter')) pops.push(...FX[W[cur].fx].pop(e.clientX, e.clientY)); }, { passive: true });
 
@@ -194,9 +244,9 @@ const worlds = (() => {
     is: (t = root.dataset.theme) => t in W,
     set(t) {   // called by setTheme(): shows this world (or none)
       const on = t in W; root.classList.toggle('w-on', on);
-      if (!on) { cur = null; cancelAnimationFrame(raf); raf = 0; ctx.clearRect(0, 0, w, h); return; }
+      if (!on) { cur = null; wind?.set(null); cancelAnimationFrame(raf); raf = 0; ctx.clearRect(0, 0, w, h); return; }
       if (t === cur) return;
-      cur = t; const d = W[t]; msgI = -1; pops = []; ev = []; nextEv = 0;
+      cur = t; const d = W[t]; msgI = -1; pops = []; ev = []; nextEv = 0; wind?.set(d.wind ? t : null);
       root.style.setProperty('--wimg', `url(/worlds/${t}.webp)`);
       scene.querySelector('.whot').innerHTML = d.hot.map(([x, y, s, c, an, dur], i) => `<i style="--x:${x}%;--y:${y}%;--s:${s}%;--c:${c};--an:${an};--d:${dur}s;--dl:${(-i * 1.3).toFixed(1)}s"></i>`).join('');
       scene.classList.toggle('fog', !!d.fog); scene.classList.toggle('aur', !!d.aurora);
